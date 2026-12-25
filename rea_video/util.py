@@ -75,11 +75,18 @@ def _source_key(src: dict) -> str:
 _SOURCES_SEEN: dict[str, str] = {}  # this process's own videos, found even when the index cannot be written or read
 
 
+def _load_sources(f: Path) -> dict:
+    known = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+    if not isinstance(known, dict):
+        raise ValueError("source index must be a JSON object")
+    return known
+
+
 def _remember_source(src: dict, path: str) -> None:
     _SOURCES_SEEN[_source_key(src)] = path
     f = _sources_file()
     try:
-        known = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+        known = _load_sources(f)
         if known.get(_source_key(src)) == path:
             return
         known[_source_key(src)] = path
@@ -138,8 +145,8 @@ def _local_breakdown(data: Any, root: Path) -> Any:
     candidates = [Path(_SOURCES_SEEN[_source_key(src)])] if _source_key(src) in _SOURCES_SEEN else []
     try:
         f = _sources_file()
-        remembered = json.loads(f.read_text(encoding="utf-8")).get(_source_key(src)) if f.is_file() else None
-        if remembered:
+        remembered = _load_sources(f).get(_source_key(src))
+        if isinstance(remembered, str) and remembered:
             candidates.append(Path(remembered))
     except (OSError, ValueError):
         pass
