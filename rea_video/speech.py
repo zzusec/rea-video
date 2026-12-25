@@ -285,11 +285,11 @@ def transcribe(audio: str | Path, language: str | None = None, threads: int = 2,
 
 
 CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
-SCRIPT_OF = {"zh": "han", "yue": "han", "ja": "kana", "ko": "hangul", "en": "latin"}
+SCRIPT_OF = {"zh": "han", "yue": "han", "ja": "kana", "ko": "hangul", "en": "latin", "es": "latin", "bn": "bengali"}
 
 
 def _size(text: str) -> int:
-    """How much was said: CJK / kana / hangul characters, plus Latin-script words."""
+    """How much was said: CJK / kana / hangul characters, plus Latin- or Bengali-script words."""
     return len(CJK.findall(text)) + len(re.findall(r"[A-Za-z\u00c0-\u024f\u0980-\u09ff]+", CJK.sub(" ", text)))
 
 
@@ -300,6 +300,8 @@ def _script(text: str) -> str:
         return "hangul"
     if re.search(r"[\u3400-\u9fff]", text):
         return "han"
+    if re.search(r"[\u0980-\u09ff]", text):
+        return "bengali"
     return "latin"
 
 
