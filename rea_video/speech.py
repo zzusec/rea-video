@@ -182,7 +182,8 @@ def _by_speaker(stretches: list[tuple[float, np.ndarray]], turns: list[dict] | N
 def _sentences(start: float, end: float, text: str) -> list[dict]:
     """One spoken stretch as lines. A long stretch is split at sentence ends, each sentence given its share of
     the time by length: inside a stretch the times are an estimate, the stretch's own start and end are measured."""
-    parts = [p.strip() for p in re.split(r"(?<=[。！？!?])|(?<=\.)(?=\s)", text) if p and p.strip()]
+    # Keep adjacent sentence-ending marks together (e.g. ？！ or ?!).
+    parts = [p.strip() for p in re.split(r"(?<=[。！？!?])(?![。！？!?])|(?<=\.)(?=\s)", text) if p and p.strip()]
     if end - start <= MAX_SENTENCE_S:
         return [{"start": round(start, 2), "end": round(end, 2), "text": text}]
     if len(parts) < 2:  # one run-on sentence: break at commas into pieces of about MAX_SENTENCE_S
