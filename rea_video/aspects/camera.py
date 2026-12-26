@@ -1,10 +1,11 @@
 """Camera: how the camera was held and moved, which lens / device.
 
-Support and movement come from the global-motion fit already computed for every shot (features.motion_summary):
+Movement comes from the timed camera path (camera_track), support from the global-motion fit (features.motion_summary):
 jittery translation = handheld, smooth translation = moving rig or careful handheld, none = fixed. Lens and device
 are the image readers' call (perspective distortion, depth of field, picture quality)."""
 from __future__ import annotations
 
+from ..camera_track import facts
 from ..i18n import LangDict, T, join, semi
 
 from .base import Aspect, Field, ShotCtx, field_table, filmed_shots, register, seen, weighted_mode
@@ -29,10 +30,13 @@ class Camera(Aspect):
     def measure(self, ctx: ShotCtx) -> dict:
         f = ctx.features
         cam = f.get("camera")
-        traj = f.get("camera_traj")
+        traj = facts(f)["camera_traj"]
         move = None
         z, pan = f.get("zoom_per_s", 0.0) or 0.0, f.get("pan_px_per_s", 0.0) or 0.0
-        if abs(z) > 0.01:
+        if f.get("camera_track"):
+            move = {"push_in": T("推", "push-in"), "pull_out": T("拉", "pull-out")}.get(traj) or (
+                T("摇/移", "pan / track") if str(traj).startswith(("pan_", "tilt_")) else None)
+        elif abs(z) > 0.01:
             move = T("推", "push-in") if z > 0 else T("拉", "pull-out")
         elif traj in ("push_in", "pull_out"):
             move = T("推", "push-in") if traj == "push_in" else T("拉", "pull-out")

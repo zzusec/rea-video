@@ -29,7 +29,7 @@ The same shot also gets separate marks for:
 | Aspect | What it reports |
 |---|---|
 | Framing | Shot size (wide to extreme close-up), camera height, composition |
-| Camera | Handheld / gimbal / tripod, push, pull, pan and track, phone or camera, slow motion / time-lapse / speed ramps |
+| Camera | Handheld / gimbal / tripod, push, pull, pan and track (timed pieces: from which second to which, and which way; marked “cannot tell” where it cannot be read), phone or camera, slow motion / time-lapse / speed ramps |
 | Lighting | Key light direction and height; lighting ratio; soft or hard light; color temperature; background blur; rim light, catch light, practical lights in frame |
 | Lighting setup | 12 setups with gear lists: frontal soft light, key + fill, hard side light, backlight, night ambient, low key, high key, colored mood light (RGB / neon), product still life, direct outdoor sun, outdoor overcast, outdoor backlight |
 | Color | Style (natural, teal and orange, Japanese, film, black and white, dark, high saturation) plus saturation, contrast, black level, warmth |

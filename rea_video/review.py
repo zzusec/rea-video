@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 from .i18n import T
+from .camera_track import facts as camera_facts
 from .classify import LABEL_ZH, LABELS, top
 from .util import as_rows
 from . import aspects, narrative, performance
@@ -158,7 +159,8 @@ def build_tasks(breakdown: dict) -> tuple[dict, dict]:
             why = why + [T("长镜头、动作量大、有配乐少台词：如果大幅度的全身动作本身是看点（舞蹈、打斗、健身），填 performance.move / movers / full_body / backdrop", "long shot with big motion, music and few lines: if large full-body movement is the point (dance, fight, fitness), fill in performance.move / movers / full_body / backdrop")]
         shoot_like = dl in SHOOT_LIKE or (bool(alt) and alt[0][0] in SHOOT_LIKE and alt[0][1] >= 0.35 and bool(ctx.get("native30")))
         feats = rec.get("features") or {}
-        motion_facts = {k: feats[k] for k in ("camera_traj", "net_zoom_pct", "parallax_score", "motion_regime", "pose_change")
+        feats = {**feats, **camera_facts(feats)}
+        motion_facts = {k: feats[k] for k in ("camera_traj", "camera_path", "net_zoom_pct", "parallax_score", "motion_regime", "pose_change")
                         if feats.get(k) is not None}
         shots.append({
             "id": rec["id"], "index": rec["index"], "start": rec["start"], "end": rec["end"], "duration": rec["duration"],

@@ -35,6 +35,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import __version__
+from .camera_track import facts as camera_facts
 from .classify import LABELS
 from .util import LOG
 
@@ -544,9 +545,12 @@ WHOLE_SOUND_KEYS = ("narration", "music", "sfx", "ambience", "mix")
 
 def shot_hints(features: dict, facts: dict, det_top: str, det_prob: float) -> str:
     keys = ["noise_sigma", "temporal_noise", "flat_ratio", "palette95", "dup_ratio", "camera", "camera_traj",
-            "net_zoom_pct", "parallax_score", "kenburns_score", "local_motion_ratio", "pose_change", "motion_regime"]
+            "camera_path", "net_zoom_pct", "parallax_score", "kenburns_score", "local_motion_ratio", "pose_change", "motion_regime"]
+    features = {**features, **camera_facts(features)}
     parts = [f"{k}={features.get(k):.3g}" if isinstance(features.get(k), float) else f"{k}={features.get(k)}"
              for k in keys if features.get(k) is not None or k in ("noise_sigma", "camera", "dup_ratio")]
+    if features.get("camera_path"):
+        parts.append("camera_path 是按时间量到的运镜（秒数从镜头开头算），摇和移、推近和变焦单靠测量分不开，写着看不出的那段以画面为准")
     parts.append(f"temporal_family={facts.get('temporal_family')}, pulldown={facts.get('pulldown')}, graphic_score={facts.get('graphic_score')}, fine_dark={facts.get('fine_dark')}, vector_fill={facts.get('vector_fill')}")
     parts.append(f"确定性初判={det_top} ({det_prob:.0%})")
     return "; ".join(parts)

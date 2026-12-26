@@ -7,6 +7,7 @@ from pathlib import Path
 
 import yaml
 
+from .camera_track import facts as camera_facts
 from .i18n import LangDict, T, join, model_name, semi
 from .util import LOG
 
@@ -109,6 +110,10 @@ def hailuo_bracket(shot: dict) -> str:
 
     cm = ((shot.get("aspects") or {}).get("camera") or {}).get("measured") or {}
     v = shot.get("review") or shot.get("vlm") or {}
+    # the measured path knows left from right; the move word does not
+    traj = camera_facts(shot.get("features") or {})["camera_traj"] if (shot.get("features") or {}).get("camera_track") else None
+    if str(traj).startswith(("pan_", "tilt_")):
+        return f"[{str(traj).replace('_', ' ').capitalize()}]"
     move = cm.get("move") or v.get("camera_move")
     c = canon(move) if move else None
     if c and c in HAILUO_MOVES:
@@ -116,7 +121,7 @@ def hailuo_bracket(shot: dict) -> str:
     if move and str(move).lower() in HAILUO_MOVES:
         return HAILUO_MOVES[str(move).lower()]
     feat_d = shot.get("features") or {}
-    traj = feat_d.get("camera_traj")
+    traj = camera_facts(feat_d)["camera_traj"]
     if traj == "push_in":
         return "[Push in]"
     if traj == "pull_out":
@@ -147,9 +152,9 @@ def camera_move_words(shot: dict) -> tuple[str, str]:
     cm = ((shot.get("aspects") or {}).get("camera") or {}).get("measured") or {}
     v = shot.get("review") or shot.get("vlm") or {}
     move = cm.get("move") or (v.get("camera_move") if v.get("camera_move") not in (None, "", "固定", "static") else None)
-    if not move:
-        feat_d = shot.get("features") or {}
-        traj = feat_d.get("camera_traj")
+    feat_d = shot.get("features") or {}
+    if not move or (feat_d.get("camera_track") and str(camera_facts(feat_d)["camera_traj"]).startswith(("pan_", "tilt_"))):
+        traj = camera_facts(feat_d)["camera_traj"]
         traj_map = {
             "push_in": (T("镜头推近", "camera push-in"), "camera push-in"),
             "pull_out": (T("镜头拉远", "camera pull-out"), "camera pull-out"),

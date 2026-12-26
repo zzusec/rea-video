@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .readings import shot_description, shot_overlay_text
 from . import aspects, entities, narrative, performance, playbook
+from .camera_track import brief as camera_brief
 from .classify import LABEL_ZH, mix_text
 from .i18n import LangDict, T, join, lang, semi, shot_ids
 from .packaging import cue_rows, layer_name, anchor_text
@@ -1005,7 +1006,7 @@ def _shotlist_md(b: dict) -> list[str]:
         a = r.get("assets") or {}
         pic = a.get("first_frame") or a.get("sheet")  # one frame reads at thumbnail size; the contact sheet is in the appendix
         rows.append([r["index"], f"![#{r['index']}]({pic})" if pic else "—", f"{_clock(r['start'])} · {r['duration']:.1f}s", *([says[:60] + ("…" if len(says) > 60 else "") or "—"] if told else []),
-                     desc[:60] + ("…" if len(desc) > 60 else "") or "—", CAMERA_ZH.get(r["features"].get("camera", "unknown"), "—"),
+                     desc[:60] + ("…" if len(desc) > 60 else "") or "—", camera_brief(r["features"]) or CAMERA_ZH.get(r["features"].get("camera", "unknown"), "—"),
                      *([base["label_zh"]] if mixed else [])])
     return ["", T("## 分镜表", "## Shot list")] + _table(
         ["#", T("截图", "Frame"), T("时间", "Time"), *([T("在讲什么", "What it says")] if told else []),

@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 import cv2
 import numpy as np
 
+from .camera_track import Track, summarize
 from .media import VideoInfo, iter_frames
 from .shots import Shot
 
@@ -31,6 +32,7 @@ class ShotSamples:
     pair_tnoise: list[float] = field(default_factory=list)        # median |diff| over near-still pixels
     motion: list[dict] = field(default_factory=list)              # per sampled pair global-motion fit
     sharpness: list[float] = field(default_factory=list)          # Laplacian variance of every frame
+    track: Track = field(default_factory=Track)                   # the camera's path, about a dozen readings a second
 
 
 def noise_sigma(gray: np.ndarray) -> float:
@@ -226,6 +228,7 @@ class _Samples:
         gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
         if self.lo <= i < self.hi:
             out.sharpness.append(float(cv2.Laplacian(gray, cv2.CV_32F).var()))
+            out.track.add(self.shot.t(self.shot.start_frame + i), gray)
             if i in self.keep:
                 out.frames.append(bgr.copy())
                 out.frame_times.append(self.shot.t(self.shot.start_frame + i))
@@ -403,6 +406,9 @@ def shot_features(samples: ShotSamples, fps: float) -> dict:
     ms = motion_summary(samples.motion, fps)
     agg.update(ms)
     agg.update(kinematics_summary(samples.frames, samples.frame_times, ms))
+    path = summarize(samples.track.steps)
+    if path:
+        agg["camera_track"] = path
     return agg
 
 

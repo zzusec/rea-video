@@ -21,6 +21,7 @@ import yaml
 
 from .readings import shot_description
 from . import entities, narrative, performance
+from .camera_track import brief as camera_brief
 from .classify import LABEL_ZH, mix_text
 from .i18n import T, join
 
@@ -124,7 +125,7 @@ def timeline_line(r: dict, roles: dict, units: dict) -> str:
     act = performance.of(r)
     if act:
         f["act"] = _one_line(performance.summary(act), 40)
-    f["camera"] = CAMERA_ZH.get((r.get("features") or {}).get("camera", "unknown"), "—")
+    f["camera"] = camera_brief(r.get("features") or {}) or CAMERA_ZH.get((r.get("features") or {}).get("camera", "unknown"), "—")
     trans = TRANSITION_ID.get(r.get("transition_in") or "cut")
     if trans:
         dur = (r.get("transition") or {}).get("duration")
@@ -203,6 +204,7 @@ def _shot_file(r: dict, *, scene: int | None = None, stickers: list[dict] | None
     meta = {
         FORMAT: VERSION, "part": "shot", "shot": r["index"], "time": [round(r["start"], 3), round(r["end"], 3)],
         "camera": (r.get("features") or {}).get("camera", "unknown"),
+        **({"camera_path": r["features"]["camera_track"]["segments"]} if (r.get("features") or {}).get("camera_track") else {}),
         "overlays": sorted({OVERLAY_ID.get(l["kind"], l["kind"]) for l in r.get("layers", [])}),
         "inferred": {"made": base["label"], "p": base["confidence"],
                      "alternatives": dict([(k, v) for k, v in probs if k != base["label"] and v > 0][:2]),

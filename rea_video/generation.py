@@ -28,6 +28,7 @@ import yaml
 
 from .readings import shot_description
 from . import entities, performance
+from .camera_track import facts as camera_facts
 from .classify import LABEL_ZH
 from .i18n import T, join, lang, model_name, semi, shot_ids, using
 from .plan import camera_move_words, framing_words, hailuo_bracket, shot_prompts, with_acting
@@ -669,7 +670,7 @@ def _inputs(strategy: str, refs: list[dict], seg: list[dict], spec: dict, b: dic
                     "why": T("锁住构图、景别和主体位置", "locks composition, size and subject position")})
         rf = r.get("features") or {}
         moves = (rf.get("camera") not in (None, "static", "unknown")
-                 or rf.get("camera_traj") not in (None, "static")
+                 or camera_facts(rf)["camera_traj"] not in (None, "static")
                  or rf.get("motion_regime") == "articulated_action")
         if spec["last"] and (moves or r["duration"] >= 3):
             out.append({"kind": "last_frame", "need": "opt", "source": T("原片 `{f}`，处理同首帧", "source `{f}`, treated like the first frame", f=r["assets"]["last_frame"]),
